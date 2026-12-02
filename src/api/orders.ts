@@ -11,6 +11,13 @@ export interface QuickOrderItem {
 
 export interface QuickOrder {
   id: number
+  number: string | null
+  type: 'QUICK' | 'CHECKOUT'
+  name: string | null
+  email: string | null
+  city: string | null
+  warehouse: string | null
+  total: string | null
   phone: string
   comment: string | null
   items: QuickOrderItem[]

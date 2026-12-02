@@ -47,8 +47,17 @@ export default function QuickOrdersPage() {
       title: '№',
       dataIndex: 'id',
       key: 'id',
-      width: 64,
-      render: (id: number) => <Text type="secondary">#{id}</Text>,
+      width: 150,
+      render: (id: number, r: QuickOrder) => (
+        <div>
+          <Text type="secondary">{r.number ?? `#${id}`}</Text>
+          <div>
+            <Tag color={r.type === 'CHECKOUT' ? 'gold' : 'purple'} style={{ marginTop: 4 }}>
+              {r.type === 'CHECKOUT' ? 'З доставкою' : 'Швидке'}
+            </Tag>
+          </div>
+        </div>
+      ),
     },
     {
       title: 'Дата',
@@ -69,9 +78,26 @@ export default function QuickOrdersPage() {
       dataIndex: 'phone',
       key: 'phone',
       width: 160,
-      render: (phone: string) => (
-        <a href={`tel:${phone}`} style={{ fontWeight: 600 }}>{phone}</a>
+      render: (phone: string, r: QuickOrder) => (
+        <div>
+          {r.name && <div>{r.name}</div>}
+          <a href={`tel:${phone}`} style={{ fontWeight: 600 }}>{phone}</a>
+          {r.email && <div><Text type="secondary" style={{ fontSize: 12 }}>{r.email}</Text></div>}
+        </div>
       ),
+    },
+    {
+      title: 'Доставка (Нова Пошта)',
+      key: 'delivery',
+      render: (_: unknown, r: QuickOrder) =>
+        r.city ? (
+          <div style={{ maxWidth: 260 }}>
+            <div>{r.city}</div>
+            <Text type="secondary" style={{ fontSize: 12 }}>{r.warehouse}</Text>
+          </div>
+        ) : (
+          <Text type="secondary">уточнити телефоном</Text>
+        ),
     },
     {
       title: 'Товари',
@@ -80,6 +106,7 @@ export default function QuickOrdersPage() {
       render: (items: QuickOrderItem[]) => {
         const total = items.reduce((s, i) => s + i.quantity, 0)
         const sum = items.reduce((s, i) => s + Number(i.price) * i.quantity, 0)
+        // total з сервера — ціни з БД на момент замовлення
         const preview = items.map((i) => `${i.name} × ${i.quantity}`).join('\n')
         return (
           <Tooltip title={<pre style={{ margin: 0, fontSize: 12 }}>{preview}</pre>}>
